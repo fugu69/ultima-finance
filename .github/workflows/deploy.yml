@@ -72,7 +72,10 @@ jobs:
           EOF
           chmod 600 ~/.ssh/config
 
-          ssh ultima-prod << EOF_SSH
+          # 'EOF_SSH' в кавычках: текст уходит на сервер как есть и $DOCKER_IMAGE раскрывается
+          # там, после export. Без кавычек раннер подставлял пустое значение и в .env
+          # записывалось DOCKER_IMAGE= (ручной docker compose up на сервере ломал ultima_web).
+          ssh ultima-prod << 'EOF_SSH'
             set -e 
             
             echo "--- Переход в папку проекта ---"
