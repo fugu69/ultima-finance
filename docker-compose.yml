@@ -1,8 +1,17 @@
+# Ограничение логов контейнеров: без него json-логи Docker растут без предела
+# и при всплеске ошибок могут заполнить диск сервера.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   ultima_db:
     image: postgres:17.10
     container_name: ultima_db
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -19,6 +28,7 @@ services:
     image: redis:7-alpine
     container_name: ultima_redis
     restart: unless-stopped
+    logging: *logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -31,6 +41,7 @@ services:
     image: ${DOCKER_IMAGE:-ultima_web:latest}
     container_name: ultima_web
     restart: unless-stopped
+    logging: *logging
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - SECRET_KEY=${SECRET_KEY}
@@ -55,6 +66,7 @@ services:
     image: ${DOCKER_IMAGE:-ultima_web:latest}
     container_name: ultima_celery_worker
     restart: unless-stopped
+    logging: *logging
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - SECRET_KEY=${SECRET_KEY}
@@ -88,11 +100,13 @@ services:
       ultima_db:
         condition: service_healthy
     restart: unless-stopped
+    logging: *logging
 
   ultima_nginx:
     image: nginx:alpine
     container_name: ultima_nginx
     restart: unless-stopped
+    logging: *logging
     environment:
       - DOMAINS=${DOMAINS}
     volumes:
@@ -115,6 +129,7 @@ services:
     image: prodrigestivill/postgres-backup-local:17
     container_name: ultima_backup
     restart: unless-stopped
+    logging: *logging
     environment:
       - POSTGRES_HOST=ultima_db
       - POSTGRES_CLUSTER=true
