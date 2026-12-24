@@ -119,7 +119,6 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: ultima_tunnel
     restart: unless-stopped
-    logging: *logging
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN}
     command: tunnel run
